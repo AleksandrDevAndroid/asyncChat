@@ -31,26 +31,21 @@ fun main() {
     with(CoroutineScope(EmptyCoroutineContext)) {
         launch {
             try {
-                val post = async {
-                    getPosts(client)
+                val post = getPosts(client)
                         .map { post -> PostWithComments(post, getComments(client, post.id)) }
-                }
-                val resultPost = post.await()
 
-                val authorPosts = async {
-                    getPosts(client)
+                val authorPosts = getPosts(client)
                         .map { post -> getAuthors(client, post.authorId) }
-                }
-                val resultAuthor = authorPosts.await()
 
-                val authorWithPost = resultPost.zip(resultAuthor) { postWithComments, author ->
+
+                val authorWithPost = post.zip(authorPosts) { postWithComments, author ->
                     AuthorWithPost(
                         author.name,
                         postWithComments.post.content
                     )
                 }
-
-                val authorWithComments = resultPost.map { comments ->
+                
+                val authorWithComments = post.map { comments ->
                     comments.comments.map { author ->
                         AuthorWithComments(getAuthors(client, author.authorId), author.content)
                     }
